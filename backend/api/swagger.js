@@ -13,6 +13,10 @@ const swaggerDocument = {
   },
   servers: [
     {
+      url: 'https://katta-beta.vercel.app',
+      description: 'Production server (Vercel)',
+    },
+    {
       url: 'http://localhost:5000',
       description: 'Local development server',
     },

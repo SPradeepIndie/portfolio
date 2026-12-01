@@ -5,6 +5,7 @@
  */
 
 import { useEffect, useState } from 'react'
+import { BlogEditor } from '../../components/BlogEditor'
 import {
   Alert,
   Avatar,
@@ -124,6 +125,7 @@ export const PostManagementPage = () => {
   })
   const [editingBlogId, setEditingBlogId] = useState<number | null>(null)
   const [blogPdfFile, setBlogPdfFile] = useState<File | null>(null)
+  const [blogPreviewMode, setBlogPreviewMode] = useState(false)
 
   // Project form state
   const [projectDialogOpen, setProjectDialogOpen] = useState(false)
@@ -289,12 +291,14 @@ export const PostManagementPage = () => {
       setEditingBlogId(null)
     }
     setBlogPdfFile(null)
+    setBlogPreviewMode(false)
     setBlogDialogOpen(true)
   }
 
   const handleCloseBlogDialog = () => {
     setBlogDialogOpen(false)
     setEditingBlogId(null)
+    setBlogPreviewMode(false)
   }
 
   const handleSaveBlog = async () => {
@@ -891,15 +895,16 @@ export const PostManagementPage = () => {
               value={blogForm.excerpt}
               onChange={(e) => setBlogForm({ ...blogForm, excerpt: e.target.value })}
             />
-            <TextField
-              label="Content"
-              fullWidth
-              size="small"
-              multiline
-              rows={4}
+            <BlogEditor
               value={blogForm.content}
-              onChange={(e) => setBlogForm({ ...blogForm, content: e.target.value })}
-              helperText="You can use Markdown for styling (e.g., **bold**, # Heading, [link](url))"
+              onChange={(content) => setBlogForm({ ...blogForm, content })}
+              title={blogForm.title}
+              excerpt={blogForm.excerpt}
+              author={blogForm.author}
+              category={blogForm.category}
+              tags={blogForm.tags}
+              previewMode={blogPreviewMode}
+              onPreviewModeChange={setBlogPreviewMode}
             />
 
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
@@ -999,9 +1004,13 @@ export const PostManagementPage = () => {
           </Stack>
         </DialogContent>
         <DialogActions>
+          <Button onClick={() => setBlogPreviewMode((prev) => !prev)} variant="outlined">
+            {blogPreviewMode ? 'Edit Content' : 'Preview'}
+          </Button>
+          <Box sx={{ flexGrow: 1 }} />
           <Button onClick={handleCloseBlogDialog}>Cancel</Button>
           <Button onClick={handleSaveBlog} variant="contained">
-            {editingBlogId ? 'Update' : 'Create'}
+            {editingBlogId ? 'Update' : 'Publish'}
           </Button>
         </DialogActions>
       </Dialog>

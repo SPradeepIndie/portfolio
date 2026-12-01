@@ -20,7 +20,7 @@ const poolConfig = {
   password: process.env.DB_PASSWORD || 'portfolio_pass',
   max: 10, // Maximum number of clients in the pool
   idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 2000,
+  connectionTimeoutMillis: 15000,
 };
 
 // Production databases (like Azure Database for PostgreSQL) require SSL/encryption.
@@ -41,7 +41,6 @@ pool.on('connect', () => {
 
 pool.on('error', (err) => {
   console.error('❌ Unexpected error on idle client', err);
-  process.exit(-1);
 });
 
 // Helper function to execute queries
