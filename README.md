@@ -1,219 +1,61 @@
-# Portfolio Project
+# Katta | Full-Stack Tech Portfolio Platform
 
-A modern, full-stack portfolio website built with React, TypeScript, Vite frontend and Node.js Express backend.
+A production full-stack developer portfolio and self-managed content platform built with **React 19**, **TypeScript**, **Material UI v7**, **Express 5**, and **Neon Serverless PostgreSQL**, hosted on **Vercel** ([katta-beta.vercel.app](https://katta-beta.vercel.app/)).
 
-## Docs
+---
 
-- [Azure Blob Storage integration](docs/BLOB_STORAGE_INTEGRATION.md) - PDF upload flow across backend and frontend
+## Business Model & Purpose
 
-## Blob Storage
+The platform serves as a unified personal brand, technical showcase, and inbound lead-capture hub:
+- **Public Showcase**: Visitors explore engineering projects with interactive timelines, technical blog articles, research publications, and career experience.
+- **Self-Managed CMS (`/posts`)**: Authenticated owners publish, edit, hide, feature, and categorize content in real time without code changes or static rebuilds.
+- **Direct Contact**: Built-in contact form persisting inquiries to PostgreSQL for review in the admin inbox.
 
-PDF uploads now use Azure Blob Storage. The backend issues a short-lived SAS URL, the frontend uploads the file directly, and the blob URL is stored with the blog record when needed. See the linked doc for the current flow.
+---
 
-## 🚀 Tech Stack
+## Engineering Management (EM) & Value Addition
 
-### Frontend
-- **React 19** - Latest React with modern features
-- **TypeScript** - Type safety and better developer experience  
-- **Vite** - Fast build tool and dev server
-- **ESLint** - Code linting and formatting
+- **Serverless-First Cost Efficiency**: Deployed on Vercel (Static Edge + Serverless `/api`) and Neon PostgreSQL (scale-to-zero), keeping idle hosting costs at zero while supporting dynamic CMS operations.
+- **Interactive Rich Publishing**: Custom `BlogEditor` with headings, text/highlight colors, links, images, and a live pre-publish preview paired with a shared `BlogContentRenderer` (`react-markdown` + `rehype-raw` + `rehype-sanitize`).
+- **Clean Layered Architecture**: Monorepo separating the React SPA (`frontend/`), Express MVC/Service/Model API (`backend/`), and Vercel serverless bridge (`api/index.js`).
+- **Controlled Schema Evolution**: Versioned, reversible PostgreSQL migrations via `db-migrate` executed explicitly through CLI or GitHub Actions—never implicitly at runtime.
+- **Automated Quality Gates**: GitHub Actions CI (`ci-orchestrator.yml`) validates ESLint, TypeScript compilation, Vite production builds, and backend syntax checks on every PR to `main`.
 
-### Backend
-- **Node.js v24.10.0** - Latest stable Node.js
-- **Express.js v5** - Web application framework
-- **CORS** - Cross-origin resource sharing
-- **Helmet** - Security middleware
-- **Morgan** - HTTP request logger
-- **Nodemon** - Development auto-restart
+---
 
-## 📁 Project Structure
+## Architecture Overview
 
-```
-portfolio/
-├── frontend/          # React TypeScript Vite app
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── hooks/
-│   │   ├── utils/
-│   │   └── types/
-│   ├── public/
-│   └── package.json
-├── backend/           # Node.js Express API
-│   ├── server.js      # Main server file
-│   ├── .env           # Environment variables
-│   └── package.json
-└── README.md
+```mermaid
+flowchart LR
+  Browser["Visitor / Admin Browser"] -->|"HTTPS"| Vercel["Vercel Edge & Serverless\n(frontend/dist + api/index.js)"]
+  Vercel -->|"SQL (pg Pool + SSL)"| Neon["Neon Serverless PostgreSQL"]
+  Browser -.->|"Direct PDF Upload (feature-flagged)"| Blob["Vercel Blob CDN"]
 ```
 
-## 🛠️ Development Setup
+For full business requirements, functional specs, and component details, see **[Overall Architecture](docs/OVERALL_ARCHITECTURE.md)**.
 
-### Prerequisites
-- **Node.js v24.10.0** (latest stable)
-- **npm v11.6.1** (comes with Node.js)
+---
 
-### Installation & Running
+## Documentation Index
+
+| Document | Description |
+|---|---|
+| [Overall Architecture](docs/OVERALL_ARCHITECTURE.md) | Business & functional requirements, system diagram, and module links |
+| [Frontend Architecture](docs/FRONTEND_ARCHITECTURE.md) | React 19 + Vite + MUI v7 structure, `BlogEditor`, `BaseCard` pattern |
+| [Backend Architecture](docs/BACKEND_ARCHITECTURE.md) | Express 5 MVC/Service/Model layers, route map, Neon DB pool, Swagger |
+| [Platform & Cloud Hosting](docs/PLATFORM_HOSTING.md) | Vercel SPA + Serverless API, Neon DB, and production env vars |
+| [How to Start Locally](docs/HOW_TO_START.md) | Local prerequisites, DB setup, and [`scripts/start-whole.sh`](scripts/start-whole.sh) |
+| [CI/CD Pipeline](docs/CICD_PIPELINE.md) | GitHub Actions (`ci-orchestrator`, `migration`, `cd-orchestrator`) |
+| [Database Migrations](docs/MIGRATION_SETUP.md) | `db-migrate` workflow, `001`–`006` inventory, and CI/CD execution |
+| [Vercel Blob Integration](docs/BLOB_STORAGE_INTEGRATION.md) | `@vercel/blob` direct upload flow and `ENABLE_PDF_UPLOAD` flag |
+
+---
+
+## Quick Start (Local)
 
 ```bash
-git clone <your-repo-url>
-cd portfolio
+chmod +x scripts/start-whole.sh
+./scripts/start-whole.sh
 ```
 
-2. **Install Frontend Dependencies:**
-```bash
-cd frontend
-npm install
-```
-
-3. **Install Backend Dependencies:**
-```bash
-cd backend
-npm install
-```
-
-4. **Set up Environment Variables:**
-- For backend Create .env files for the backend
-- WHen deploying create the .env file in the root by overriding the values
-
-5. **Start Development Servers:**
-
-**Option 1: Using Docker (Recommended for Development):**
-```bash
-# Build and run all services with Docker Compose
-docker-compose -f docker-compose.yml -f docker-compose.build.yml up -d
-```
-
-**Option 2: Manual Setup:**
-
-**Backend (Terminal 1):**
-```bash
-cd backend
-npm run dev
-# Server runs on http://localhost:5000
-```
-
-**Frontend (Terminal 2):**
-```bash
-cd frontend
-npm run dev
-# App runs on http://localhost:5173
-```
-
-## 🚀 API Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/health` | Health check |
-| GET | `/api/portfolio` | Complete portfolio data |
-| GET | `/api/projects` | Projects list |
-| POST | `/api/contact` | Contact form submission |
-| POST | `/api/blogs/upload-url/request` | Request a blob upload URL |
-| POST | `/api/blogs/:id/upload-pdf` | Save a blob URL reference |
-
-
-## 🔧 Node Version Management
-
-This project uses **Node.js v24.10.0**. If you need to switch between versions:
-
-```bash
-# Install and use latest stable
-nvm install node
-nvm use node
-
-# Set as default
-nvm alias default node
-
-# Check current version
-node --version
-npm --version
-```
-
-## Services Overview
-
-### Database (PostgreSQL)
-- **Image**: postgres:16-alpine
-- **Port**: 5432
-- **Volume**: postgres_data (persistent storage)
-- **Init Scripts**: Automatically runs schema.sql and seed.sql
-
-### Backend (Node.js/Express)
-- **Base Image**: node:20-alpine
-- **Port**: 5000
-- **Volume**: ./backend/uploads (for file uploads)
-- **Health Check**: GET /api/health
-
-### Frontend (React/Vite + Nginx)
-- **Build Stage**: node:20-alpine
-- **Serve Stage**: nginx:alpine
-- **Port**: 80
-- **Features**: React Router support, static asset caching, API proxy
-
-## Environment Variables
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| DB_USER | portfolio_user | PostgreSQL username |
-| DB_PASSWORD | portfolio_password | PostgreSQL password |
-| DB_NAME | portfolio | Database name |
-| DB_PORT | 5432 | Database port |
-| BACKEND_PORT | 5000 | Backend API port |
-| FRONTEND_PORT | 80 | Frontend web port |
-| FRONTEND_URL | http://localhost:80 | Frontend URL for CORS |
-
-### Nginx SSL Configuration (Production)
-
-Update `frontend/nginx.conf` to include SSL:
-
-```nginx
-server {
-    listen 443 ssl http2;
-    ssl_certificate /etc/nginx/ssl/cert.pem;
-    ssl_certificate_key /etc/nginx/ssl/key.pem;
-    # ... rest of configuration
-}
-```
-
-### Multi-stage builds
-- Frontend uses multi-stage build (build + serve)
-- Reduces final image size significantly
-
-### Layer caching
-- Dependencies are installed before copying source code
-- Speeds up rebuilds when only code changes
-
-### Production dependencies only
-- Backend installs only production dependencies (`npm ci --only=production`)
-
-## Monitoring
-
-### Health Checks
-
-```bash
-# Check health status
-docker inspect --format='{{.State.Health.Status}}' portfolio-backend
-docker inspect --format='{{.State.Health.Status}}' portfolio-frontend
-```
-
-### Resource Usage
-
-```bash
-# View resource usage
-docker stats
-
-# View disk usage
-docker system df
-```
-
-## 🚀 Vercel Deployment Configuration (`vercel.json`)
-
-`vercel.json` coordinates the full-stack deployment on Vercel:
-
-- **`buildCommand`**: Runs `npm --prefix frontend install && npm --prefix frontend run build` to compile the Vite React frontend into `frontend/dist`.
-- **`outputDirectory`**: Points to `frontend/dist` so Vercel serves the static assets over its global CDN.
-- **`rewrites`**:
-  - `{"source": "/api/(.*)", "destination": "/api"}`: Routes all API traffic to the serverless Express function in `api/index.js`.
-  - `{"source": "/(.*)", "destination": "/index.html"}`: Routes all frontend page navigation to React Router's single-page app shell.
-
-## 📄 License
-
-Apache License Version 2.0, January 2004
+See [How to Start Locally](docs/HOW_TO_START.md) for environment variable and PostgreSQL setup details.
